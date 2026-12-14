@@ -1,0 +1,6 @@
+{
+  "_comment": "When a new APK is on GitHub Releases, set version to that release and apkUrl to the https link of the APK file. Use the same signing key and the package com.threedapp.app. Leave apkUrl empty until the file is published. Installing over the current app keeps settings. Uninstalling clears them.",
+  "version": "1.0.0",
+  "notes": "",
+  "apkUrl": ""
+}
