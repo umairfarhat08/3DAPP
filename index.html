@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3DAPP</title>
+    <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+    <style>
+      html, body { margin: 0; height: 100%; background: #f6f1e8; color: #1f1a17; font-family: sans-serif; }
+      model-viewer { width: 100%; height: 100%; background: #f6f1e8; }
+      p { margin: 24px; }
+    </style>
+  </head>
+  <body>
+    <p id="message">Loading rug…</p>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const id = params.get("id");
+      const message = document.getElementById("message");
+      if (!id || !/^[A-Za-z0-9_-]+$/.test(id)) {
+        message.textContent = "This link needs a rug id.";
+      } else {
+        const stamp = Date.now();
+        const viewer = document.createElement("model-viewer");
+        viewer.setAttribute("camera-controls", "");
+        viewer.setAttribute("ar", "");
+        viewer.setAttribute("ar-modes", "webxr scene-viewer quick-look");
+        viewer.setAttribute("ar-placement", "floor");
+        viewer.setAttribute("ar-scale", "fixed");
+        viewer.setAttribute("shadow-intensity", "1");
+        viewer.setAttribute("alt", "Rug " + id);
+        viewer.src = "models/" + encodeURIComponent(id) + ".glb?v=" + stamp;
+        const usdz = "models/" + encodeURIComponent(id) + ".usdz?v=" + stamp;
+        fetch(usdz)
+          .then((response) => {
+            const type = response.headers.get("content-type") || "";
+            if (type.includes("usdz") || type.includes("model/")) {
+              viewer.setAttribute("ios-src", usdz);
+              return null;
+            }
+            return response.arrayBuffer();
+          })
+          .then((buffer) => {
+            if (buffer) {
+              const blob = new Blob([buffer], { type: "model/vnd.usdz+zip" });
+              viewer.setAttribute("ios-src", URL.createObjectURL(blob));
+            }
+          })
+          .catch(() => viewer.setAttribute("ios-src", usdz));
+        message.remove();
+        document.body.appendChild(viewer);
+      }
+    </script>
+  </body>
+</html>
